@@ -8,6 +8,9 @@ services:
     environment:
       - CASC_JENKINS_CONFIG=/var/jenkins_home/casc_configs/jenkins.yaml
       - JAVA_OPTS=-Djenkins.install.runSetupWizard=false
+
+    env_file:
+      - .env
     user: root
     privileged: true
     ports:
@@ -17,15 +20,30 @@ services:
       - jenkins_home:/var/jenkins_home
       - ./jcasc:/var/jenkins_home/casc_configs:ro
       - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - jenkins-net
     restart: on-failure
   dind:
     image: docker:27-dind
     container_name: dind
     privileged: true
+    environment:
+      - DOCKER_TLS_CERTDIR=        
+    command: [
+      "dockerd-entrypoint.sh",
+      "--host=tcp://0.0.0.0:2375",
+      "--host=unix:///var/run/docker.sock"
+    ]
     ports:
-      - "2376:2375"
+      - "2375:2375"
+    networks:
+      - jenkins-net
     restart: on-failure
 volumes:
    jenkins_home:
+
+networks:
+  jenkins-net:
+    driver: bridge
 
 
