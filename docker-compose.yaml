@@ -1,0 +1,31 @@
+
+services:
+  jenkins:
+    build: 
+        context: .
+        dockerfile: Dockerfile
+    container_name: jenkins
+    environment:
+      - CASC_JENKINS_CONFIG=/var/jenkins_home/casc_configs/jenkins.yaml
+      - JAVA_OPTS=-Djenkins.install.runSetupWizard=false
+    user: root
+    privileged: true
+    ports:
+      - "8080:8080"
+      - "50000:50000"
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      - ./jcasc:/var/jenkins_home/casc_configs:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+    restart: on-failure
+  dind:
+    image: docker:27-dind
+    container_name: dind
+    privileged: true
+    ports:
+      - "2376:2375"
+    restart: on-failure
+volumes:
+   jenkins_home:
+
+

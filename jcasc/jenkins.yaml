@@ -1,0 +1,82 @@
+jenkins:
+  systemMessage: "Jenkins configurado con nodes"
+
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: ${ADMIN_USER}
+          password: ${ADMIN_PASS}
+
+  nodes:
+    - permanent:
+        labelString: "docker-agent"
+        name: "docker-agent"
+        remoteFS: "/home/jenkins"
+        launcher:
+          inbound:
+            workDirSettings:
+              disabled: true
+              failIfWorkDirIsMissing: false
+              internalDir: "remoting"
+              workDirPath: "/tmp"
+    - permanent:
+        name: "ansible-agent"
+        labelString: "ansible"
+        remoteFS: "/home/jenkins"
+        launcher:
+          inbound:
+            workDirSettings:
+              disabled: true
+              failIfWorkDirIsMissing: false
+              internalDir: "remoting"
+              workDirPath: "/tmp"
+    - permanent:
+        name: "terraform-agent"
+        labelString: "terraform"
+        remoteFS: "/home/jenkins"
+        launcher:
+          inbound:
+            workDirSettings:
+              disabled: true
+              failIfWorkDirIsMissing: false
+              internalDir: "remoting"
+              workDirPath: "/tmp"
+  slaveAgentPort: 50000
+
+  clouds:
+  - docker:
+      name: docker-dind
+      dockerApi:
+        dockerHost:
+          uri: "tcp://dind:2375"
+      exposeDockerHost: true
+
+      templates:
+
+      - name: terraform-agent
+        labelString: terraform-agent
+        mode: NORMAL
+        remoteFS: /home/jenkins
+        instanceCapStr: "5"
+        dockerTemplateBase:
+          image: hashicorp/terraform:1.5
+          tty: true
+          network: bridge
+        connector:
+          attach:
+            user: root
+
+      - name: ansible-agent
+        labelString: ansible
+        mode: NORMAL
+        remoteFS: /home/jenkins
+        instanceCapStr: "5"
+        dockerTemplateBase:
+          image: cytopia/ansible:2.11-azure
+          tty: true
+          network: bridge
+        connector:
+          attach:
+            user: root
+      
